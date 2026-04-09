@@ -71,4 +71,16 @@ namespace lab3
             this.CancelButton = btnCancel;
         }
     }
+
+    // Osoba class moved here for serialization
+    public class Osoba
+    {
+        public int ID { get; set; }
+        public string Imie { get; set; }
+        public string Nazwisko { get; set; }
+        public int Wiek { get; set; }
+        public string Stanowisko { get; set; }
+
+        public Osoba() { }
+    }
 }

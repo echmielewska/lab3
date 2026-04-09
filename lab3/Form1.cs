@@ -24,6 +24,74 @@ namespace lab3
             bindingSource1.DataSource = table;
         }
 
+        private void btnSaveJson_Click(object sender, EventArgs e)
+        {
+            using (SaveFileDialog saveFileDialog1 = new SaveFileDialog())
+            {
+                saveFileDialog1.Filter = "Pliki JSON (*.json)|*.json|Wszystkie pliki (*.*)|*.*";
+                saveFileDialog1.Title = "Wybierz lokalizację zapisu pliku JSON";
+                if (saveFileDialog1.ShowDialog() == DialogResult.OK && !string.IsNullOrEmpty(saveFileDialog1.FileName))
+                {
+                    ExportToJson(saveFileDialog1.FileName);
+                }
+            }
+        }
+
+        private void ExportToJson(string filePath)
+        {
+            if (table == null)
+            {
+                MessageBox.Show("Brak danych do zapisania.", "Informacja", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var list = new List<Osoba>();
+            foreach (DataRow r in table.Rows)
+            {
+                if (r.RowState == DataRowState.Deleted) continue;
+                var osoba = new Osoba();
+                if (r.Table.Columns.Contains("ID") && r["ID"] != DBNull.Value)
+                {
+                    int idVal;
+                    if (int.TryParse(r["ID"].ToString(), out idVal)) osoba.ID = idVal;
+                }
+                if (r.Table.Columns.Contains("Imie")) osoba.Imie = r["Imie"]?.ToString();
+                if (r.Table.Columns.Contains("Nazwisko")) osoba.Nazwisko = r["Nazwisko"]?.ToString();
+                if (r.Table.Columns.Contains("Wiek") && r["Wiek"] != DBNull.Value)
+                {
+                    int w;
+                    if (int.TryParse(r["Wiek"].ToString(), out w)) osoba.Wiek = w;
+                }
+                if (r.Table.Columns.Contains("Stanowisko")) osoba.Stanowisko = r["Stanowisko"]?.ToString();
+                list.Add(osoba);
+            }
+
+            try
+            {
+                // Manual JSON serialization to avoid extra dependencies
+                StringBuilder sb = new StringBuilder();
+                sb.Append("[");
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var o = list[i];
+                    sb.Append("{");
+                    sb.AppendFormat("\"ID\":{0},", o.ID);
+                    sb.AppendFormat("\"Imie\":\"{0}\",", EscapeJson(o.Imie));
+                    sb.AppendFormat("\"Nazwisko\":\"{0}\",", EscapeJson(o.Nazwisko));
+                    sb.AppendFormat("\"Wiek\":{0},", o.Wiek);
+                    sb.AppendFormat("\"Stanowisko\":\"{0}\"", EscapeJson(o.Stanowisko));
+                    sb.Append("}");
+                    if (i < list.Count - 1) sb.Append(",");
+                }
+                sb.Append("]");
+                File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Błąd podczas zapisu pliku JSON: " + ex.Message, "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void InitializeDataTable()
         {
             table = new DataTable();
@@ -101,6 +169,12 @@ namespace lab3
             bool mustQuote = field.Contains(",") || field.Contains("\"") || field.Contains("\r") || field.Contains("\n");
             string escaped = field.Replace("\"", "\"\"");
             return mustQuote ? "\"" + escaped + "\"" : escaped;
+        }
+
+        private string EscapeJson(string s)
+        {
+            if (s == null) return string.Empty;
+            return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n");
         }
 
         private void ExportToCSV(DataGridView dataGridView, string filePath)
@@ -267,4 +341,5 @@ namespace lab3
 
         }
     }
+
 }
