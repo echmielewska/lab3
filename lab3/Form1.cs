@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
+using System.Xml.Serialization;
 
 namespace lab3
 {
@@ -22,6 +23,63 @@ namespace lab3
             InitializeDataTable();
             dataGridView1.DataSource = bindingSource1;
             bindingSource1.DataSource = table;
+        }
+
+        private void btnSaveXml_Click(object sender, EventArgs e)
+        {
+            using (SaveFileDialog saveFileDialog1 = new SaveFileDialog())
+            {
+                saveFileDialog1.Filter = "Pliki XML (*.xml)|*.xml|Wszystkie pliki (*.*)|*.*";
+                saveFileDialog1.Title = "Wybierz lokalizację zapisu pliku XML";
+                if (saveFileDialog1.ShowDialog() == DialogResult.OK && !string.IsNullOrEmpty(saveFileDialog1.FileName))
+                {
+                    ExportToXml(saveFileDialog1.FileName);
+                }
+            }
+        }
+
+        private void ExportToXml(string filePath)
+        {
+            if (table == null)
+            {
+                MessageBox.Show("Brak danych do zapisania.", "Informacja", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var list = new List<Osoba>();
+            foreach (DataRow r in table.Rows)
+            {
+                if (r.RowState == DataRowState.Deleted) continue;
+                var osoba = new Osoba();
+                // ID may be DBNull
+                if (r.Table.Columns.Contains("ID") && r["ID"] != DBNull.Value)
+                {
+                    int idVal;
+                    if (int.TryParse(r["ID"].ToString(), out idVal)) osoba.ID = idVal;
+                }
+                if (r.Table.Columns.Contains("Imie")) osoba.Imie = r["Imie"]?.ToString();
+                if (r.Table.Columns.Contains("Nazwisko")) osoba.Nazwisko = r["Nazwisko"]?.ToString();
+                if (r.Table.Columns.Contains("Wiek") && r["Wiek"] != DBNull.Value)
+                {
+                    int w;
+                    if (int.TryParse(r["Wiek"].ToString(), out w)) osoba.Wiek = w;
+                }
+                if (r.Table.Columns.Contains("Stanowisko")) osoba.Stanowisko = r["Stanowisko"]?.ToString();
+                list.Add(osoba);
+            }
+
+            try
+            {
+                var serializer = new XmlSerializer(typeof(List<Osoba>));
+                using (var fs = new FileStream(filePath, FileMode.Create))
+                {
+                    serializer.Serialize(fs, list);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Błąd podczas zapisu pliku XML: " + ex.Message, "Błąd", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void InitializeDataTable()

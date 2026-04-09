@@ -10,6 +10,7 @@
         private System.Windows.Forms.Button btnAdd;
         private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnSaveCsv;
+        private System.Windows.Forms.Button btnSaveXml;
         private System.Windows.Forms.Button btnLoadCsv;
 
         /// <summary>
@@ -37,6 +38,7 @@
             this.btnAdd = new System.Windows.Forms.Button();
             this.btnDelete = new System.Windows.Forms.Button();
             this.btnSaveCsv = new System.Windows.Forms.Button();
+            this.btnSaveXml = new System.Windows.Forms.Button();
             this.btnLoadCsv = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
@@ -86,6 +88,16 @@
             this.btnSaveCsv.UseVisualStyleBackColor = true;
             this.btnSaveCsv.Click += new System.EventHandler(this.btnSaveCsv_Click);
             // 
+            // btnSaveXml
+            // 
+            this.btnSaveXml.Location = new System.Drawing.Point(384, 658);
+            this.btnSaveXml.Name = "btnSaveXml";
+            this.btnSaveXml.Size = new System.Drawing.Size(180, 30);
+            this.btnSaveXml.TabIndex = 5;
+            this.btnSaveXml.Text = "Zapis do .xml";
+            this.btnSaveXml.UseVisualStyleBackColor = true;
+            this.btnSaveXml.Click += new System.EventHandler(this.btnSaveXml_Click);
+            // 
             // btnLoadCsv
             // 
             this.btnLoadCsv.Location = new System.Drawing.Point(198, 658);
@@ -105,6 +117,7 @@
             this.Controls.Add(this.btnAdd);
             this.Controls.Add(this.btnDelete);
             this.Controls.Add(this.btnSaveCsv);
+            this.Controls.Add(this.btnSaveXml);
             this.Controls.Add(this.btnLoadCsv);
             this.Name = "Form1";
             this.Text = "Lista pracowników";
